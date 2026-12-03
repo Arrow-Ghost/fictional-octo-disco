@@ -1,0 +1,51 @@
+{
+  "name": "divyadrushti-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DivyaDrushti API gateway and microservices (navigation, detection, safety)",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "tsx watch src/gateway.ts",
+    "dev:navigation": "tsx watch src/services/main.ts navigation",
+    "dev:detection": "tsx watch src/services/main.ts detection",
+    "dev:safety": "tsx watch src/services/main.ts safety",
+    "dev:all": "concurrently -n gateway,nav,detect,safety -c cyan,green,yellow,magenta \"npm:dev\" \"npm:dev:navigation\" \"npm:dev:detection\" \"npm:dev:safety\"",
+    "start": "tsx src/gateway.ts",
+    "db:generate": "prisma generate",
+    "db:deploy": "prisma migrate deploy",
+    "postinstall": "prisma generate",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.0.0",
+    "file-type": "^21.0.0",
+    "helmet": "^8.0.0",
+    "jose": "^6.0.0",
+    "multer": "^2.0.2",
+    "pg": "^8.13.0",
+    "pino": "^9.0.0",
+    "prisma": "7.10.1",
+    "sharp": "^0.34.0",
+    "tsx": "^4.19.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/multer": "^2.0.0",
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.10",
+    "@types/supertest": "^6.0.2",
+    "concurrently": "^9.0.0",
+    "supertest": "^7.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.0"
+  }
+}

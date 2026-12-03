@@ -1,0 +1,50 @@
+// DivyaDrushti data model.
+// Users live in Supabase Auth (auth.users). `profiles.id` is the Supabase user id (the JWT `sub`).
+// Face embeddings use pgvector. Prisma cannot create `vector` columns natively, so the column is
+// declared as Unsupported and written/queried with parameterised raw SQL (see src/repo/prisma.ts).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Profile {
+  id          String          @id @db.Uuid
+  email       String
+  displayName String?         @map("display_name")
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  faces       FaceEmbedding[]
+  audits      AuditLog[]
+
+  @@map("profiles")
+}
+
+model FaceEmbedding {
+  id        String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String                 @map("user_id") @db.Uuid
+  label     String
+  embedding Unsupported("vector(512)")
+  createdAt DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  profile   Profile                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("face_embeddings")
+}
+
+model AuditLog {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  action    String
+  ip        String?
+  userAgent String?  @map("user_agent")
+  meta      Json?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  profile   Profile? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
